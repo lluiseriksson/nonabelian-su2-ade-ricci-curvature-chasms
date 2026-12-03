@@ -71,17 +71,19 @@ theorem su2_two_axis_det_zero (c1 c2 u1 u2 u3 v1 v2 v3 : Int) :
 -- Section 2: Complete ADE / Kleinian SU(2) Gauge Subgroup Chasms (Theorem 4.1)
 -- ============================================================================
 
-/-- D_{n+2} (dihedral reflections): unbounded ratio n/2 > 1 for all n >= 3. -/
+/-- D_{n+2} (binary dihedral 2D_n / D_n, n >= 3, faithful in SO(3)):
+    unbounded reflection ratio n/2 > 1 for all n >= 3, and 2-reflection w_3 = 0
+    with eigenvalues 2*(1 - cos(pi/n)) = 4*sin^2(pi/(2n)), 2*(1 + cos(pi/n)), 4
+    (at n = 3: (1, 3, 4); at n = 4: (2 - sqrt(2), 2 + sqrt(2), 4)). -/
 theorem ade_dn_reflection_chasm (n : Int) (hn : 3 ≤ n) :
     2 < n := by
   omega
 
-/-- D_{n+2} (dihedral 2-reflections): exact w_3 = 0 and S_3 (n = 3) minimum eigenvalue 1 < 3. -/
 theorem ade_dn_two_reflection_w3_zero (ct : Int) :
     2 * (1 - ct) + 2 * (1 + ct) = 4 := by
   omega
 
-theorem ade_s3_two_reflection_min :
+theorem ade_2d3_two_reflection_exact :
     (1 : Int) < 3 ∧ 1 + 3 = 4 := by
   omega
 

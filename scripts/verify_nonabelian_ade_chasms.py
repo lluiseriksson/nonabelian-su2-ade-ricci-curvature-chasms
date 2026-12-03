@@ -5,9 +5,10 @@ Cayley-graph Schur-complement, and polynomial-positivity certificates for:
   - Theorem 3.1: Universal SU(2) Axis-Moment Identity and Coplanar-Axis Dichotomy
                  (-L_S|_su(2) = (Tr M) I_3 - M, w_3 = lambda_min(M)/2 = 0 iff coplanar)
   - Theorem 3.2: Universal Non-Abelian Equivariant Transference (exact *-homomorphism
-                 and intertwining verified symbolically on S_3 and projective A_4 = 2T/{+-I})
-  - Theorem 4.1: Complete Non-Abelian ADE / Kleinian Finite SU(2) Gauge Subgroup Chasms:
-                 * D_{n+2} (2D_n / D_n): reflections (n vs 2) and 2-reflections (2(1-|cos(2pi/n)|) vs <= 0)
+                 and intertwining verified symbolically on S_3 plus symbolic U(1) projective phase cancellation)
+  - Theorem 4.1: Complete ADE / Kleinian Finite SU(2) Gauge Subgroup Classification:
+                 * D_4 (Q_8 = 2D_2, quotient Z_2 x Z_2 abelian): zero chasm identically
+                 * D_{n+2} (2D_n / D_n, n >= 3, faithful in SO(3)): reflections (n vs 2) and 2-reflections (4*sin^2(pi/(2n)) vs <= 0)
                  * E_6 (2T / A_4, |G|=12): Pauli (1, 4, 5) -> +1 vs Cay(A_4, S) BE = (3-sqrt(41))/4 < -4/5
                  * E_7 (2O / S_4, |G|=24): Pauli (2-sqrt(2), 2+sqrt(2), 4) -> 2-sqrt(2) > 1/2 vs Cay(S_4, S) BE = -1
                  * E_8 (2I / A_5, |G|=60): Pauli (3-sqrt(5), (3+sqrt(5))/2, (9-sqrt(5))/2) -> 3-sqrt(5) > 3/4 vs Cay(A_5, S) BE = -1
@@ -263,20 +264,43 @@ def verify_theorem_3_2_nonabelian_transference() -> dict:
 
 
 def verify_theorem_4_1_ade_su2_chasms() -> dict:
-    # --- D_{n+2}: S_3 reflections + general D_n 2-reflections ---
-    s3 = sp.sqrt(3)
-    r = sp.Matrix([[-sp.Rational(1, 2), -s3 / 2], [s3 / 2, -sp.Rational(1, 2)]])
-    s = sp.Matrix([[1, 0], [0, -1]])
-    refl_s3 = [s, sp.expand(r * s), sp.expand(r * r * s)]
-    assert pauli_L_matrix(refl_s3) == sp.diag(-3, -6, -3)
-    assert sorted((-pauli_L_matrix(refl_s3[:2])).eigenvals().keys()) == [1, 3, 4]
+    # --- D_4 = Q_8 = 2D_2 (order 8 in SU(2), abelian quotient Q_8/{+-I} = Z_2 x Z_2, order 4) ---
+    Q8_gens = [sp.I * SX, sp.I * SY, sp.I * SZ]
+    be_Q8 = build_so3_cayley_and_exact_be(Q8_gens, D=2)
+    assert be_Q8["order"] == 4 and be_Q8["degree"] == 3  # K_4 = Cay(Z_2 x Z_2, non-identity)!
+    # Check abelianness of Q_8/{+-I} in SO(3): all adjoint matrices are diagonal and commute
+    ad_Q8 = [ad3_exact(U) for U in Q8_gens]
+    for A in ad_Q8:
+        for B in ad_Q8:
+            assert A * B == B * A
 
+    # --- D_{n+2}: Genuine spinor 2D_n subset SU(2) (faithful quotient D_n = 2D_n/{+-I} in SO(3) for ALL n >= 3) ---
+    # Reflections R_j = i*(cos(j*pi/n)*SZ + sin(j*pi/n)*SX), j = 0..n-1:
+    # Check n = 3 (2D_3 / D_3 = S_3, order 6 in SO(3)) and n = 4 (2D_4 / D_4, order 8 in SO(3))!
+    R0 = sp.I * SZ
+    R1_3 = sp.I * (sp.Rational(1, 2) * SZ + (sp.sqrt(3) / 2) * SX)
+    R2_3 = sp.I * (-sp.Rational(1, 2) * SZ + (sp.sqrt(3) / 2) * SX)
+    assert pauli_L_matrix([R0, R1_3, R2_3]) == sp.diag(-3, -6, -3)
+    assert sorted((-pauli_L_matrix([R0, R1_3])).eigenvals().keys()) == [1, 3, 4]
+    be_D3_2 = build_so3_cayley_and_exact_be([R0, R1_3], D=3)
+    assert be_D3_2["order"] == 6 and be_D3_2["degree"] == 2  # C_6!
+
+    R1_4 = sp.I * ((sp.sqrt(2) / 2) * SZ + (sp.sqrt(2) / 2) * SX)
+    R2_4 = sp.I * SX
+    R3_4 = sp.I * (-(sp.sqrt(2) / 2) * SZ + (sp.sqrt(2) / 2) * SX)
+    assert pauli_L_matrix([R0, R1_4, R2_4, R3_4]) == sp.diag(-4, -8, -4)
+    ev_2D4_2 = set(sp.simplify(e) for e in (-pauli_L_matrix([R0, R1_4])).eigenvals().keys())
+    assert ev_2D4_2 == {2 - sp.sqrt(2), 2 + sp.sqrt(2), sp.Integer(4)}  # 4*sin^2(pi/8) = 2 - sqrt(2)!
+    be_D4_2 = build_so3_cayley_and_exact_be([R0, R1_4], D=2)
+    assert be_D4_2["order"] == 8 and be_D4_2["degree"] == 2  # Faithful C_8 = Cay(D_4, {s, rs})!
+
+    # General symbolic spinor 2D_n 2-reflection charpoly with c = cos(pi/n), s = sin(pi/n):
     ct, st, lam = sp.symbols("ct st lam", real=True)
-    W0 = SZ
-    W1 = ct * SZ + st * SX
+    W0 = sp.I * SZ
+    W1 = sp.I * (ct * SZ + st * SX)
     L_dn2 = sp.zeros(3, 3)
     for b, B in enumerate(PAULIS):
-        LB = (W0 * B * W0 - B) + (W1 * B * W1 - B)
+        LB = (W0.H * B * W0 - B) + (W1.H * B * W1 - B)
         for a, A in enumerate(PAULIS):
             L_dn2[a, b] = sp.simplify((sp.Rational(1, 2) * (A.H * LB).trace()).subs(st**2, 1 - ct**2))
     char_dn = sp.expand((-L_dn2 - lam * sp.eye(3)).det().subs(st**2, 1 - ct**2))
@@ -337,10 +361,12 @@ def verify_theorem_4_1_ade_su2_chasms() -> dict:
     assert set(be_A5["M_be"].eigenvals().keys()) == {sp.Integer(2), sp.Integer(-1)}
 
     return {
+        "D4_Q8_abelian_quotient": {"order": 4, "abelian": True, "chasm": "none (exact dual transference)"},
+        "D6_2D4_D4": {"order": 8, "qms_2refl_kappa_cb": "2 - sqrt(2)", "cay_2refl": "C_8 (kappa_BE = 0)"},
         "E6_2T_A4": {"order": 12, "qms_kappa_cb": "1", "cay_be": "(3-sqrt(41))/4 < -4/5"},
         "E7_2O_S4": {"order": 24, "qms_kappa_cb": "2 - sqrt(2) > 1/2", "cay_be": "-1"},
         "E8_2I_A5": {"order": 60, "qms_kappa_cb": "3 - sqrt(5) > 3/4", "cay_be": "-1"},
-        "Dn_2refl_charpoly": "-(lam-4)*(lam-2*(1-cos))*(lam-2*(1+cos)) => kappa_CM^cb = 2*(1-|cos(2*pi/n)|)",
+        "Dn_2refl_charpoly": "-(lam-4)*(lam-2*(1-cos(pi/n)))*(lam-2*(1+cos(pi/n))) => kappa_CM^cb = 4*sin^2(pi/(2n)) for all n >= 3",
     }
 
 

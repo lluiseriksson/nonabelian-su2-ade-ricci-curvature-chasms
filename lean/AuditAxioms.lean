@@ -4,7 +4,7 @@ import NonAbelianADERicciChasms
 #print axioms NonAbelianADERicciChasms.su2_two_axis_det_zero
 #print axioms NonAbelianADERicciChasms.ade_dn_reflection_chasm
 #print axioms NonAbelianADERicciChasms.ade_dn_two_reflection_w3_zero
-#print axioms NonAbelianADERicciChasms.ade_s3_two_reflection_min
+#print axioms NonAbelianADERicciChasms.ade_2d3_two_reflection_exact
 #print axioms NonAbelianADERicciChasms.ade_e6_2T_sign_flip
 #print axioms NonAbelianADERicciChasms.ade_e7_2O_sign_flip
 #print axioms NonAbelianADERicciChasms.ade_e8_2I_denesting_and_w3_zero
