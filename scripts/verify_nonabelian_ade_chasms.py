@@ -178,6 +178,9 @@ def build_so3_cayley_and_exact_be(gen_Us: list[sp.Matrix], D: int) -> dict:
     A11 = Q2[:k, :k]
     A12 = Q2[:k, k:]
     A22 = Q2[k:, k:]
+    # Assert A22 is strictly positive definite (all leading principal minors > 0) before exact inversion
+    for rk in range(1, A22.rows + 1):
+        assert A22[:rk, :rk].det() > 0
     M_be = sp.simplify(A11 - A12 * A22.inv() * A12.T)
     return {
         "order": n,
@@ -267,15 +270,21 @@ def verify_theorem_4_1_ade_su2_chasms() -> dict:
     # --- A_m: Cyclic subgroups C_{2n} / Z_n (reducible pure-dephasing QMS) ---
     # A_3 = C_4 / Z_2: single involution i*sigma_z => gamma = 2 = kappa_CM^cb(K_2) (zero chasm)
     assert pauli_L_matrix([sp.I * SZ]) == sp.diag(-2, -2, 0)
-    # A_5 = C_6 / Z_3: omega = exp(i*pi/3 * sigma_z) = (1/2)I + i*(sqrt(3)/2)*sigma_z
-    # Cay(Z_3, {omega, omega*}) = K_3 has kappa_CM^cb = 5/2, while L_{C_6,S} has gamma = 3 > 5/2!
+    # A_5 = C_6 / Z_3: complete set S = Z_3 \ {0} (K_3) => gamma = 3 > 5/2 = kappa_CM^cb(K_3)
     W_c6 = sp.Rational(1, 2) * I2 + sp.I * (sp.sqrt(3) / 2) * SZ
     assert sp.simplify(W_c6 * W_c6.H - I2) == sp.zeros(2, 2)
     assert sp.simplify(W_c6**3 + I2) == sp.zeros(2, 2)
     assert pauli_L_matrix([W_c6, W_c6.H]) == sp.diag(-3, -3, 0)
     be_Z3 = build_so3_cayley_and_exact_be([W_c6, W_c6.H], D=3)
     assert be_Z3["order"] == 3 and be_Z3["degree"] == 2 and be_Z3["triangles_at_id"] == 1
-    # A_9 = C_10 / Z_5: omega = exp(i*pi/5 * sigma_z), gamma = 2*(1 - cos(2*pi/5)) = (5 - sqrt(5))/2 > 1 > 0 = kappa_BE(C_5)
+    # A_7 = C_8 / Z_4: complete set S = Z_4 \ {0} (K_4) => gamma = 4 > 3 = kappa_CM^cb(K_4)
+    W_c8 = (I2 + sp.I * SZ) / sp.sqrt(2)
+    assert sp.simplify(W_c8 * W_c8.H - I2) == sp.zeros(2, 2)
+    assert sp.simplify(W_c8**4 + I2) == sp.zeros(2, 2)
+    assert pauli_L_matrix([W_c8, W_c8.H, sp.I * SZ]) == sp.diag(-4, -4, 0)
+    be_Z4 = build_so3_cayley_and_exact_be([W_c8, W_c8.H, sp.I * SZ], D=2)
+    assert be_Z4["order"] == 4 and be_Z4["degree"] == 3  # K_4
+    # A_9 = C_10 / Z_5: S = {omega, omega*} (C_5) => gamma = (5 - sqrt(5))/2 > 1 > 0 = kappa_BE(C_5)
     c_p5 = (1 + sp.sqrt(5)) / 4
     s_p5 = sp.sqrt(10 - 2 * sp.sqrt(5)) / 4
     W_c10 = c_p5 * I2 + sp.I * s_p5 * SZ
@@ -384,6 +393,7 @@ def verify_theorem_4_1_ade_su2_chasms() -> dict:
     return {
         "A3_C4_Z2_reducible": {"order": 2, "qms_kappa_cb": "2", "cay_kappa_cb": "2 (K_2, zero chasm)"},
         "A5_C6_Z3_reducible_chasm": {"order": 3, "qms_kappa_cb": "3", "cay_kappa_cb": "5/2 (K_3)"},
+        "A7_C8_Z4_reducible_chasm": {"order": 4, "qms_kappa_cb": "4", "cay_kappa_cb": "3 (K_4)"},
         "A9_C10_Z5_reducible_chasm": {"order": 5, "qms_kappa_cb": "(5-sqrt(5))/2 > 1", "cay_be": "0 (C_5)"},
         "D4_Q8_abelian_quotient": {"order": 4, "abelian": True, "chasm": "none (unique irreducible zero-chasm ADE subgroup)"},
         "D6_2D4_D4": {"order": 8, "qms_2refl_kappa_cb": "2 - sqrt(2)", "cay_2refl": "C_8 (kappa_BE = 0)"},

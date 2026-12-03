@@ -4,7 +4,7 @@
 
 **Author:** Lluis Eriksson (Independent Researcher, Östersund, Sweden — `editor@airr.science`)  
 **Licenses:** Manuscript `CC-BY-4.0`, Verification Code & Lean 4 Formalization `MIT`  
-**Release:** `v1.0.2`
+**Release:** `v1.0.3`
 
 ---
 
@@ -19,7 +19,7 @@
    For every finite group $G$ and every ordinary or projective unitary representation $\pi: G \to U(d_\pi)$, the phase-canceling $*$-homomorphism $\Phi(X)(g) = \pi(g) X \pi(g)^*$ proves $\kappa_{\mathrm{CM}}^{\mathrm{cb}}(\mathcal{L}_{\pi,S}) \ge \kappa_{\mathrm{CM}}^{\mathrm{cb}}(\mathrm{Cay}(G,S))$ and $\alpha_{\mathrm{CMLSI}}(\mathcal{L}_{\pi,S}) \ge \alpha_{\mathrm{CMLSI}}(\mathrm{Cay}(G,S))$, with equality for the left-regular representation $\lambda$.
 
 3. **Theorem 4.1 (Complete ADE / Kleinian Finite $\mathrm{SU}(2)$ Gauge Subgroup Curvature Chasm Classification):**
-   - **$A_m = C_{m+1}$ (reducible / non-ergodic pure-dephasing QMS):** $\kappa_{\mathrm{CM}}^{\mathrm{cb}}(\mathcal{L}_{G,S}) = \gamma = \lambda_1$; zero chasm for $C_4/\mathbb{Z}_2 = K_2$ ($2=2$), strict reducible dephasing chasms whenever $|\bar G|\ge 3$ ($3 > 5/2$ on $C_6/\mathbb{Z}_3 = K_3$, $(5-\sqrt{5})/2 > 1 > 0$ on $C_{10}/\mathbb{Z}_5 = C_5$).
+   - **$A_m = C_{m+1}$ (reducible / non-ergodic pure-dephasing QMS):** $\kappa_{\mathrm{CM}}^{\mathrm{cb}}(\mathcal{L}_{G,S}) = \gamma = \lambda_1$; zero chasm for $C_4/\mathbb{Z}_2 = K_2$ ($2=2$), strict reducible dephasing chasms for **every** $|\bar G|=n\ge 3$ (even or odd) via $S=\bar G\setminus\{1\}$ ($n > (n+2)/2 = \kappa_{\mathrm{CM}}^{\mathrm{cb}}(K_n)$) and, for $n\ge 5$, via $S=\{\omega,\omega^*\}$ ($4\sin^2(\pi/n) > 0 \ge \kappa_{\mathrm{CM}}^{\mathrm{cb}}(C_n)$).
    - **$D_4 = Q_8$ (unique irreducible / ergodic zero-chasm subgroup):** Abelian quotient $\mathbb{Z}_2\times\mathbb{Z}_2$ $\implies$ exact equality for every symmetric weighted $S$ (by abelian dual transference).
    - **$D_{n+2}$ ($2D_n / D_n$, $n \ge 3$, faithful in $\mathrm{SO}(3)$):** unbounded $n/2 \to \infty$ ratio ($n$ vs.\ $2 = \kappa_{\mathrm{CM}}^{\mathrm{cb}}(K_{n,n})$) and $0$-vs-positive chasm ($4\sin^2(\pi/(2n)) > 0$ vs.\ $\le 0$ on $C_{2n}$).
    - **$E_6$ (Binary Tetrahedral $2T / A_4$, $|G|=24$, $|\bar G|=12$):** $\kappa_{\mathrm{CM}}^{\mathrm{cb}}(\mathrm{Cay}(A_4, S)) \le \frac{3 - \sqrt{41}}{4} < -\frac{4}{5} < 0 < +1 = \kappa_{\mathrm{CM}}^{\mathrm{cb}}(\mathcal{L}_{2T, S})$.
@@ -33,4 +33,4 @@
 ## Verification Architecture
 
 - **Layer 1 (Standalone Lean 4.36.0):** `lean/NonAbelianADERicciChasms.lean` + `lean/AuditAxioms.lean` — **19/19 theorems**, zero Mathlib, `-DwarningAsError=true`, `0 sorry`, standard core axioms `[propext, Classical.choice, Quot.sound]` only.
-- **Layer 2 (Zero-Float SymPy):** `scripts/verify_nonabelian_ade_chasms.py` + `tests/test_nonabelian_ade_chasms.py` — **`ZERO_FLOAT_AST_CLEAN`**, **4/4 pytest passing**, exact $\mathbb{Q}(\sqrt{D})$ generation of $C_6/\mathbb{Z}_3, C_{10}/\mathbb{Z}_5, Q_8/\{\pm I\}, D_3, D_4, A_4, S_4, A_5$ and rational Schur-complement Bakry–Émery matrices, `master_sha256 = 5ab45aae0ba340592a978e6fa46ab2473e160c3ad5174fabc4d1c8cb55c25fdb`.
+- **Layer 2 (Zero-Float SymPy):** `scripts/verify_nonabelian_ade_chasms.py` + `tests/test_nonabelian_ade_chasms.py` — **`ZERO_FLOAT_AST_CLEAN`**, **4/4 pytest passing**, exact $\mathbb{Q}(\sqrt{D})$ generation of $C_6/\mathbb{Z}_3, C_8/\mathbb{Z}_4, C_{10}/\mathbb{Z}_5, Q_8/\{\pm I\}, D_3, D_4, A_4, S_4, A_5$ and rational Schur-complement Bakry–Émery matrices (with strict $A_{22}\succ 0$ principal-minor checks), `master_sha256 = abe56f94c4d86a65195d53339b0ef168daec80d315d83d3411dae722bb787113`.
