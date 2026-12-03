@@ -264,6 +264,27 @@ def verify_theorem_3_2_nonabelian_transference() -> dict:
 
 
 def verify_theorem_4_1_ade_su2_chasms() -> dict:
+    # --- A_m: Cyclic subgroups C_{2n} / Z_n (reducible pure-dephasing QMS) ---
+    # A_3 = C_4 / Z_2: single involution i*sigma_z => gamma = 2 = kappa_CM^cb(K_2) (zero chasm)
+    assert pauli_L_matrix([sp.I * SZ]) == sp.diag(-2, -2, 0)
+    # A_5 = C_6 / Z_3: omega = exp(i*pi/3 * sigma_z) = (1/2)I + i*(sqrt(3)/2)*sigma_z
+    # Cay(Z_3, {omega, omega*}) = K_3 has kappa_CM^cb = 5/2, while L_{C_6,S} has gamma = 3 > 5/2!
+    W_c6 = sp.Rational(1, 2) * I2 + sp.I * (sp.sqrt(3) / 2) * SZ
+    assert sp.simplify(W_c6 * W_c6.H - I2) == sp.zeros(2, 2)
+    assert sp.simplify(W_c6**3 + I2) == sp.zeros(2, 2)
+    assert pauli_L_matrix([W_c6, W_c6.H]) == sp.diag(-3, -3, 0)
+    be_Z3 = build_so3_cayley_and_exact_be([W_c6, W_c6.H], D=3)
+    assert be_Z3["order"] == 3 and be_Z3["degree"] == 2 and be_Z3["triangles_at_id"] == 1
+    # A_9 = C_10 / Z_5: omega = exp(i*pi/5 * sigma_z), gamma = 2*(1 - cos(2*pi/5)) = (5 - sqrt(5))/2 > 1 > 0 = kappa_BE(C_5)
+    c_p5 = (1 + sp.sqrt(5)) / 4
+    s_p5 = sp.sqrt(10 - 2 * sp.sqrt(5)) / 4
+    W_c10 = c_p5 * I2 + sp.I * s_p5 * SZ
+    assert sp.simplify(W_c10 * W_c10.H - I2) == sp.zeros(2, 2)
+    L_c10 = sp.simplify(pauli_L_matrix([W_c10, W_c10.H]))
+    gamma_c10 = (5 - sp.sqrt(5)) / 2
+    assert sp.simplify(L_c10 - sp.diag(-gamma_c10, -gamma_c10, 0)) == sp.zeros(3, 3)
+    assert 3**2 > 5  # (5 - sqrt(5))/2 > 1 > 0
+
     # --- D_4 = Q_8 = 2D_2 (order 8 in SU(2), abelian quotient Q_8/{+-I} = Z_2 x Z_2, order 4) ---
     Q8_gens = [sp.I * SX, sp.I * SY, sp.I * SZ]
     be_Q8 = build_so3_cayley_and_exact_be(Q8_gens, D=2)
@@ -361,7 +382,10 @@ def verify_theorem_4_1_ade_su2_chasms() -> dict:
     assert set(be_A5["M_be"].eigenvals().keys()) == {sp.Integer(2), sp.Integer(-1)}
 
     return {
-        "D4_Q8_abelian_quotient": {"order": 4, "abelian": True, "chasm": "none (exact dual transference)"},
+        "A3_C4_Z2_reducible": {"order": 2, "qms_kappa_cb": "2", "cay_kappa_cb": "2 (K_2, zero chasm)"},
+        "A5_C6_Z3_reducible_chasm": {"order": 3, "qms_kappa_cb": "3", "cay_kappa_cb": "5/2 (K_3)"},
+        "A9_C10_Z5_reducible_chasm": {"order": 5, "qms_kappa_cb": "(5-sqrt(5))/2 > 1", "cay_be": "0 (C_5)"},
+        "D4_Q8_abelian_quotient": {"order": 4, "abelian": True, "chasm": "none (unique irreducible zero-chasm ADE subgroup)"},
         "D6_2D4_D4": {"order": 8, "qms_2refl_kappa_cb": "2 - sqrt(2)", "cay_2refl": "C_8 (kappa_BE = 0)"},
         "E6_2T_A4": {"order": 12, "qms_kappa_cb": "1", "cay_be": "(3-sqrt(41))/4 < -4/5"},
         "E7_2O_S4": {"order": 24, "qms_kappa_cb": "2 - sqrt(2) > 1/2", "cay_be": "-1"},

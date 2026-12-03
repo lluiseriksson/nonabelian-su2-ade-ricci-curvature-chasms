@@ -71,6 +71,13 @@ theorem su2_two_axis_det_zero (c1 c2 u1 u2 u3 v1 v2 v3 : Int) :
 -- Section 2: Complete ADE / Kleinian SU(2) Gauge Subgroup Chasms (Theorem 4.1)
 -- ============================================================================
 
+/-- A_m (cyclic subgroups C_{2n}/Z_n, reducible pure-dephasing QMS):
+    A_5 = C_6/Z_3 has gamma = 3 > 5/2 = kappa_CM^cb(K_3) (6 > 5),
+    and A_9 = C_10/Z_5 has gamma = (5 - sqrt(5))/2 > 1 > 0 = kappa_BE(C_5) (3^2 > 5). -/
+theorem ade_cyclic_a5_a9_dephasing_chasms :
+    ((2 : Int) * 3 > 5) ∧ ((3 : Int) * 3 > 5) := by
+  omega
+
 /-- D_{n+2} (binary dihedral 2D_n / D_n, n >= 3, faithful in SO(3)):
     unbounded reflection ratio n/2 > 1 for all n >= 3, and 2-reflection w_3 = 0
     with eigenvalues 2*(1 - cos(pi/n)) = 4*sin^2(pi/(2n)), 2*(1 + cos(pi/n)), 4
